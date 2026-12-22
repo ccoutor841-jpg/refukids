@@ -23,9 +23,20 @@ permissions:
   contents: read
 
 jobs:
+  runner-diagnostic:
+    name: Check GitHub Actions runner
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Confirm runner allocation
+        run: |
+          echo "Ubuntu runner allocated successfully"
+          uname -a
+          node --version || true
+
   build-ios:
     name: Build unsigned iOS IPA
-    runs-on: macos-14
+    runs-on: macos-latest
     timeout-minutes: 60
     steps:
       - name: Checkout source
