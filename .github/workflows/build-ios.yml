@@ -35,8 +35,12 @@ jobs:
           node --version || true
 
   build-ios:
-    name: Build unsigned iOS IPA
-    runs-on: macos-latest
+    name: Build unsigned iOS IPA (${{ matrix.runner }})
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-latest, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 60
     steps:
       - name: Checkout source
@@ -105,7 +109,7 @@ jobs:
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
         with:
-          name: Refukids-unsigned-IPA
+          name: Refukids-unsigned-IPA-${{ matrix.runner }}
           path: Refukids-unsigned.ipa
           if-no-files-found: error
           retention-days: 3
