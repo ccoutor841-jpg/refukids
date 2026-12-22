@@ -1,12 +1,13 @@
 name: Build Refukids iOS IPA
 
 on:
-  workflow_dispatch:
   push:
     branches:
       - main
     paths:
       - "app.json"
+      - "package.json"
+      - "package-lock.json"
       - "app/**"
       - "assets/**"
       - "components/**"
@@ -15,11 +16,11 @@ on:
       - "drizzle/**"
       - "stories/**"
       - "utils/**"
-      - "package.json"
-      - "package-lock.json"
-      - "babel.config.js"
-      - "metro.config.js"
       - ".github/workflows/build-ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-ios:
@@ -47,34 +48,48 @@ jobs:
           pod --version
 
       - name: Generate native iOS project
-        run: npx expo prebuild --platform ios --clean --non-interactive
+        run: npx expo prebuild --platform ios --clean --no-install
 
       - name: Install CocoaPods
         working-directory: ios
         run: pod install
 
-      - name: Build iOS archive without code signing
+      - name: Build iOS app without code signing
+        shell: bash
         run: |
-          set -o pipefail
-          xcodebuild \
-            -workspace ios/Refukids.xcworkspace \
-            -scheme Refukids \
-            -configuration Release \
-            -sdk iphoneos \
-            -destination "generic/platform=iOS" \
-            -archivePath "$PWD/build/Refukids.xcarchive" \
-            CODE_SIGNING_ALLOWED=NO \
-            archive | tee "$RUNNER_TEMP/xcodebuild.log"
+          set -euo pipefail
+          WORKSPACE="$(find ios -maxdepth 1 -name '*.xcworkspace' -print -quit)"
+          if [ -z "$WORKSPACE" ]; then
+            echo "Xcode workspace not found"
+            exit 1
+          fi
 
-      - name: Package unsigned IPA
-        run: |
-          APP_PATH="build/Refukids.xcarchive/Products/Applications/Refukids.app"
-          test -d "$APP_PATH"
-          mkdir -p Payload
-          cp -R "$APP_PATH" Payload/
-          /usr/bin/zip -qry Refukids-unsigned.ipa Payload
-          shasum -a 256 Refukids-unsigned.ipa
-          unzip -l Refukids-unsigned.ipa | head -n 30
+          SCHEMES_JSON="$(xcodebuild -list -json -workspace "$WORKSPACE")"
+          echo "$SCHEMES_JSON"
+          SCHEME="$(printf '%s' "$SCHEMES_JSON" | ruby -rjson -e '
+            schemes = JSON.parse(STDIN.read).fetch("workspace").fetch("schemes")
+            app_scheme = schemes.find { |name| name.casecmp("Refukids").zero? }
+            abort("Refukids app scheme not found. Available schemes: #{schemes.join(", ")}") unless app_scheme
+            puts app_scheme
+          ')"
+
+          DERIVED="$RUNNER_TEMP/RefukidsDerivedData"
+          xcodebuild -workspace "$WORKSPACE" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$DERIVED" CODE_SIGNING_ALLOWED=NO build
+
+          APP_PATH="$(find "$DERIVED/Build/Products/Release-iphoneos" -maxdepth 1 -type d -name 'Refukids.app' -print -quit)"
+          if [ -z "$APP_PATH" ]; then
+            echo "Refukids.app not found"
+            find "$DERIVED/Build/Products" -maxdepth 3 -type d -name '*.app' -print || true
+            exit 1
+          fi
+
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$RUNNER_TEMP/ipa/Payload/Refukids.app/Info.plist"
+          cd "$RUNNER_TEMP/ipa"
+          zip -qry "$GITHUB_WORKSPACE/Refukids-unsigned.ipa" Payload
+          shasum -a 256 "$GITHUB_WORKSPACE/Refukids-unsigned.ipa"
+          unzip -l "$GITHUB_WORKSPACE/Refukids-unsigned.ipa" | head -n 30
 
       - name: Upload unsigned IPA
         uses: actions/upload-artifact@v4
