@@ -22,7 +22,7 @@ const jsonHeaders = { "content-type": "application/json; charset=utf-8" };
 
 Deno.serve(async (request: Request) => {
   const origin = request.headers.get("origin");
-  if (origin && allowedOrigins.length > 0 && !allowedOrigins.includes(origin)) {
+  if (origin && !allowedOrigins.includes(origin)) {
     return new Response(JSON.stringify({ error: "Origem não autorizada." }), {
       status: 403,
       headers: jsonHeaders,
@@ -35,7 +35,7 @@ Deno.serve(async (request: Request) => {
     "access-control-allow-methods": "POST, OPTIONS",
     "vary": "Origin",
   };
-  if (origin && (allowedOrigins.length === 0 || allowedOrigins.includes(origin))) {
+  if (origin && allowedOrigins.includes(origin)) {
     corsHeaders["access-control-allow-origin"] = origin;
   }
 
