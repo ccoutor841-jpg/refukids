@@ -7,7 +7,6 @@ import { Link, Tabs } from 'expo-router';
 import { useSQLiteContext } from 'expo-sqlite';
 
 import SalaRefukidsToggle from '@/components/SalaRefukidsToggle';
-import AuthLogoutButton from '@/components/AuthLogoutButton';
 import SalaRefukidsValidate from '@/components/SalaRefukidsValidate';
 import { Text, View } from '@/components/Themed';
 import * as dbSchemas from "@/database/schema";
@@ -28,7 +27,7 @@ export default function Index() {
   return (
     <View style={styles.container}>
       <Tabs.Screen options={{
-        headerRight: () => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><SalaRefukidsToggle /><AuthLogoutButton /></View>
+        headerRight: ({ }) => <SalaRefukidsToggle />
       }} />
       <SalaRefukidsValidate>
         <FlatList
