@@ -289,3 +289,25 @@ export async function setCollaboratorRooms(
   });
   await readResponse(insertResponse);
 }
+
+export async function listProfiles(session: AuthSession): Promise<CollaboratorProfile[]> {
+  const { url } = getConfig();
+  const response = await fetch(
+    `${url}/rest/v1/profiles?select=id,username,full_name,contact_phone,role,status,created_at&order=created_at.desc`,
+    { headers: headers(session) },
+  );
+  return readResponse<CollaboratorProfile[]>(response);
+}
+
+export async function listCollaboratorRoomIds(
+  session: AuthSession,
+  collaboratorId: string,
+): Promise<string[]> {
+  const { url } = getConfig();
+  const response = await fetch(
+    `${url}/rest/v1/room_members?select=room_id&user_id=eq.${encodeURIComponent(collaboratorId)}`,
+    { headers: headers(session) },
+  );
+  const rows = await readResponse<{ room_id: string }[]>(response);
+  return rows.map((row) => row.room_id);
+}
