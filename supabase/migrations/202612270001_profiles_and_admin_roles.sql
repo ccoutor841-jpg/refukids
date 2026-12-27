@@ -5,6 +5,7 @@ create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   username text not null unique,
   full_name text not null default '',
+  contact_phone text,
   -- HMAC-SHA256 do CPF calculado exclusivamente no servidor; nunca armazenar CPF puro aqui.
   cpf_lookup_hash text unique,
   role text not null default 'collaborator'
