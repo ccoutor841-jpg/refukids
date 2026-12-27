@@ -2,7 +2,7 @@
 
 ## Estado desta etapa
 
-Este branch prepara a base de autenticação no Supabase. A aplicação Expo ainda usa SQLite local e ainda não está conectada ao Supabase; portanto, o login ainda não está ativo no aplicativo e esta migration/função precisam ser implantadas e testadas antes de qualquer uso real.
+Este branch prepara a base de autenticação no Supabase. A aplicação Expo ainda mantém os registros de crianças no SQLite local e ainda não está conectada ao Supabase para esses dados; portanto, o login ainda não está ativo no aplicativo e esta migration/função precisam ser implantadas e testadas antes de qualquer uso real.
 
 ## Como a senha será protegida
 
@@ -32,11 +32,11 @@ set username = excluded.username,
 
 Não executar o SQL com o texto de exemplo. Confirmar que a conta Auth existe e que o e-mail está correto antes de aplicar o bootstrap.
 
-## Login por nome de usuário
+## Login por nome de usuário e CPF\n\nO login aceita o nome de usuário para administradores e o CPF para colaboradores. O CPF é normalizado e transformado em HMAC-SHA256 no servidor com o segredo `LOGIN_LOOKUP_HMAC_SECRET`; a tabela guarda apenas esse identificador derivado em `cpf_lookup_hash`, nunca o CPF puro. O segredo HMAC deve ser longo, aleatório e configurado como secret da Edge Function. O fluxo de cadastro precisa calcular e gravar o mesmo HMAC no servidor antes que o colaborador possa entrar.\n\n
 
 A Edge Function `login-with-username` recebe username e senha, procura no servidor o perfil ativo e delega a verificação da senha ao Supabase Auth. O e-mail interno associado à conta nunca é retornado ao cliente. O aplicativo deverá chamar a função e configurar a sessão recebida no cliente Supabase.
 
-Configure `ALLOWED_ORIGINS` com os domínios exatos usados pelo app web. A autenticação do Supabase também deve manter seus limites de tentativas habilitados. Antes de produção, adicionar uma camada de rate limit/WAF para a função conforme o domínio de hospedagem e testar bloqueio de tentativas repetidas.
+Configure `ALLOWED_ORIGINS` com os domínios exatos usados pelo app web e configure `LOGIN_LOOKUP_HMAC_SECRET` com um segredo aleatório forte. A autenticação do Supabase também deve manter seus limites de tentativas habilitados. Antes de produção, adicionar uma camada de rate limit/WAF para a função conforme o domínio de hospedagem e testar bloqueio de tentativas repetidas.
 
 ## Implantação pendente
 
