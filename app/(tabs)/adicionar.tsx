@@ -9,7 +9,6 @@ import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view
 
 
 import SalaRefukidsToggle from '@/components/SalaRefukidsToggle';
-import AuthLogoutButton from '@/components/AuthLogoutButton';
 import SalaRefukidsValidate from '@/components/SalaRefukidsValidate';
 import * as dbSchemas from "@/database/schema";
 import { useCriancasStore } from '@/stories/CriancasStore';
@@ -113,7 +112,7 @@ Deus abençoe seu culto.`
   return (
     <>
       <Tabs.Screen options={{
-        headerRight: () => <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><SalaRefukidsToggle /><AuthLogoutButton /></View>
+        headerRight: ({ }) => <SalaRefukidsToggle />
       }} />
       <SalaRefukidsValidate>
         <TouchableWithoutFeedback style={styles.container} onPress={Keyboard.dismiss}>
