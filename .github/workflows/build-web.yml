@@ -1,5 +1,9 @@
 name: Build Refukids Web
 
+concurrency:
+  group: refukids-web-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   push:
     branches:
