@@ -18,8 +18,6 @@ import { DATABASE_NAME } from '@/constants/Database';
 
 import migrations from '@/drizzle/migrations';
 import { Image } from 'react-native';
-import { AuthProvider } from '@/contexts/AuthContext';
-import AuthenticationGate from '@/components/AuthenticationGate';
 
 export {
   ErrorBoundary,
@@ -63,21 +61,17 @@ function RootLayoutNav() {
   const colorScheme = useColorScheme();
 
   return (
-    <AuthProvider>
-      <SQLiteProvider databaseName={DATABASE_NAME}>
-        <ActionSheetProvider>
-          <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-            <AuthenticationGate>
-              <Stack>
-                <Stack.Screen name="acesso" options={{ headerShown: false }} />
-                <Stack.Screen name="administracao" options={{ headerShown: false }} />
-                <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-                <Stack.Screen name="detalhes/[id]" options={{ presentation: 'modal' }} />
-              </Stack>
-            </AuthenticationGate>
-          </ThemeProvider>
-        </ActionSheetProvider>
-      </SQLiteProvider>
-    </AuthProvider>
+    <SQLiteProvider databaseName={DATABASE_NAME}>
+      <ActionSheetProvider>
+        <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
+          <Stack>
+            <Stack.Screen name="(tabs)" options={{
+              headerShown: false
+            }} />
+            <Stack.Screen name="detalhes/[id]" options={{ presentation: 'modal' }} />
+          </Stack>
+        </ThemeProvider>
+      </ActionSheetProvider>
+    </SQLiteProvider>
   );
 }
