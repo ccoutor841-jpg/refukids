@@ -49,6 +49,18 @@ Configure `ALLOWED_ORIGINS` com os domínios exatos usados pelo app web e config
 7. Integrar o cliente Expo, telas de login, logout, aprovação de colaboradores e políticas RLS para os dados das crianças.
 8. Testar em ambiente separado antes de qualquer migração de dados reais.
 
+## Dados centrais e trilha de auditoria
+
+A migration `supabase/migrations/202612270002_children_rooms_audit.sql` cria salas, associações de colaboradores por sala, cadastros de crianças, eventos de auditoria e o bucket privado `refukids-photos`.
+
+- Cada cadastro recebe automaticamente o usuário autenticado como autor.
+- Ao registrar uma entrega, o banco grava automaticamente o usuário e o horário da entrega. O autor original do cadastro não é sobrescrito.
+- Colaboradores só consultam e alteram registros das salas às quais foram associados; administradores ativos podem consultar todas as salas.
+- Os eventos de auditoria não podem ser inseridos, alterados ou apagados pelo cliente. Administradores ativos podem consultá-los.
+- As fotos ficam em bucket privado; o caminho do arquivo deve começar pelo UUID da sala.
+
+A migration ainda precisa ser executada e testada em projeto Supabase. Não insira dados reais de crianças até validar RLS, fluxo de fotos, auditoria, backup e controles de retenção com contas de teste.
+
 ## Importante
 
 A migration controla somente os perfis e seus papéis iniciais. Ela ainda não implementa autorização para tabelas de crianças, fotos, histórico de entrega ou auditoria. Esses dados não devem ser publicados no Supabase até que suas políticas RLS e regras de armazenamento privado estejam implementadas e testadas.
